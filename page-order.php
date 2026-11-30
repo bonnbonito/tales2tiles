@@ -29,7 +29,7 @@ else :
 								<span data-art="<?php echo esc_attr( $tales2tiles_p['art'] ); ?>"></span>
 							<?php endif; ?>
 						</span>
-						<span class="og-name"><?php tales2tiles_sale_badge( $tales2tiles_p ); ?><?php echo esc_html( $tales2tiles_p['name'] ); ?></span>
+						<span class="og-name"><?php echo esc_html( $tales2tiles_p['name'] ); ?></span>
 						<span class="og-price"><?php if ( $tales2tiles_was ) : ?><s class="was"><?php echo esc_html( $tales2tiles_was ); ?></s> <?php endif; ?><b><?php echo esc_html( $tales2tiles_price ); ?></b> <?php echo wp_kses( $tales2tiles_note, array( 'b' => array() ) ); ?></span>
 					</a>
 				<?php endforeach; ?>

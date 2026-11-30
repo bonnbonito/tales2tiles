@@ -64,7 +64,6 @@ $tales2tiles_slides = tales2tiles_product_slides( $tales2tiles_p );
 		</div>
 
 		<div class="pdp-info">
-			<?php tales2tiles_sale_badge( $tales2tiles_p ); ?>
 			<h1><?php echo esc_html( $tales2tiles_p['name'] ); ?></h1>
 			<div class="pdp-price"><s class="was" id="pdpWas"><?php echo esc_html( $tales2tiles_was ); ?></s><strong id="pdpPrice"><?php echo esc_html( $tales2tiles_price ); ?></strong><span id="pdpNote"><?php echo wp_kses( $tales2tiles_note, array( 'b' => array() ) ); ?></span></div>
 			<?php if ( $tales2tiles_p['blurb'] ) : ?>

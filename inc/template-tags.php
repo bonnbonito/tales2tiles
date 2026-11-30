@@ -157,17 +157,6 @@ function tales2tiles_sale_peso( $now, $was = 0 ) {
 }
 
 /**
- * The "Sale" / "15% off" badge of a product on sale.
- *
- * @param array $p Product.
- */
-function tales2tiles_sale_badge( $p ) {
-	if ( ! empty( $p['sale'] ) ) {
-		echo '<span class="sale-badge">' . esc_html( $p['sale'] ) . '</span>';
-	}
-}
-
-/**
  * data-sale attribute: the badge drawn on a product photo box by CSS (the art boxes' innerHTML is replaced by app.js).
  *
  * @param array $p Product.

@@ -3,7 +3,7 @@ Theme Name: Tales to Tiles
 Theme URI: https://talestotiles.com
 Author: Tales to Tiles
 Description: Classic theme for Tales to Tiles photo magnets: editable home page, product cards with photo upload, preview and editor (crop, filters, text), cart, GCash/BPI checkout with receipt upload, discount codes, order emails, order tracking, a shop-owner dashboard with print layouts, and optional Google Drive storage. Products are managed under Products; shop, payment and discount settings under Pages → Order.
-Version: 2.7.40
+Version: 2.7.41
 Requires at least: 6.4
 Requires PHP: 8.0
 License: GPL-2.0-or-later
@@ -228,10 +228,8 @@ footer.site .brand-logo{height:58px}
 .price span{font-size:14px;color:var(--ink-2);font-weight:400}
 s.was{color:var(--ink-2);font-weight:400;font-size:.85em;text-decoration-thickness:1.5px}
 s.was:empty{display:none}
-.sale-badge,[data-sale]::before{background:var(--rose);color:#fff;font-size:11.5px;font-weight:600;letter-spacing:.6px;padding:3px 10px;border-radius:6px;text-transform:uppercase}
-.sale-badge{display:inline-block;align-self:flex-start;margin:0 8px 6px 0;vertical-align:middle}
 [data-sale]{position:relative}
-[data-sale]::before{content:attr(data-sale);position:absolute;top:12px;left:12px;z-index:3;pointer-events:none;box-shadow:0 2px 8px rgb(0 0 0 / .15)}
+[data-sale]::before{content:attr(data-sale);position:absolute;top:12px;left:12px;z-index:3;pointer-events:none;background:var(--rose);color:#fff;font-size:11.5px;font-weight:600;letter-spacing:.6px;padding:3px 10px;border-radius:6px;text-transform:uppercase;box-shadow:0 2px 8px rgb(0 0 0 / .15)}
 table.tiers{border-collapse:collapse;width:100%;font-size:14px;margin:2px 0 10px;min-width:0}
 table.tiers td{padding:6px 0;border-bottom:1px dashed var(--line)}
 table.tiers td:last-child{text-align:right;font-weight:600}
