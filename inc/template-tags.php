@@ -102,18 +102,43 @@ function tales2tiles_variants( $p ) {
 }
 
 /**
- * "₱1,700.00" and "for 6 magnets" for a quantity (default: the first dropdown choice).
+ * "₱1,700.00", "for 6 magnets" and the struck-out pre-sale "₱2,000.00" ('' when not on sale) for a quantity
+ * (default: the first dropdown choice).
  *
  * @param array    $p   Product.
  * @param int|null $qty Pieces.
- * @return array array( price, note ).
+ * @return array array( price, note, was ).
  */
 function tales2tiles_set_price( $p, $qty = null ) {
 	$qty = $qty ?? tales2tiles_variants( $p )[0][0];
+	$now = tales2tiles_unit_price( $p, $qty ) * $qty;
+	$was = tales2tiles_unit_price( $p, $qty, true ) * $qty;
 	/* translators: 1: number of pieces, 2: item word, e.g. "magnets". */
 	$word = 1 === $qty ? preg_replace( '/s$/', '', $p['unitWord'] ) : $p['unitWord']; // "for 1 magnet".
 	/* translators: 1: bold HTML quantity, 2: item word, e.g. "magnets". */
-	return array( '₱' . number_format( tales2tiles_unit_price( $p, $qty ) * $qty, 2 ), sprintf( __( 'for %1$s %2$s', 'tales2tiles' ), '<b>' . (int) $qty . '</b>', esc_html( $word ) ) );
+	return array( '₱' . number_format( $now, 2 ), sprintf( __( 'for %1$s %2$s', 'tales2tiles' ), '<b>' . (int) $qty . '</b>', esc_html( $word ) ), $was > $now ? '₱' . number_format( $was, 2 ) : '' );
+}
+
+/**
+ * "<s>₱80</s> ₱68": a price with its pre-sale price struck out (if higher).
+ *
+ * @param float $now Price.
+ * @param float $was Price before the sale.
+ * @return string Escaped HTML.
+ */
+function tales2tiles_sale_peso( $now, $was = 0 ) {
+	return ( $was > $now ? '<s class="was">' . esc_html( tales2tiles_peso( $was ) ) . '</s> ' : '' ) . esc_html( tales2tiles_peso( $now ) );
+}
+
+/**
+ * The "Sale" / "15% off" badge of a product on sale.
+ *
+ * @param array $p Product.
+ */
+function tales2tiles_sale_badge( $p ) {
+	if ( ! empty( $p['sale'] ) ) {
+		echo '<span class="sale-badge">' . esc_html( $p['sale'] ) . '</span>';
+	}
 }
 
 /**
@@ -191,6 +216,7 @@ function tales2tiles_product_card( $key, $product ) {
 			<div class="pimg art" data-art="<?php echo esc_attr( $product['art'] ); ?>"></div>
 		<?php endif; ?>
 		<div class="pbody">
+			<?php tales2tiles_sale_badge( $product ); ?>
 			<h4><?php echo esc_html( $product['name'] ); ?></h4>
 			<p class="blurb"><?php echo esc_html( $product['blurb'] ); ?></p>
 			<?php if ( ! empty( $product['colors'] ) ) : ?>
@@ -207,11 +233,11 @@ function tales2tiles_product_card( $key, $product ) {
 						$next  = $product['tiers'][ $i + 1 ] ?? null;
 						$range = $next ? $tier[0] . '–' . ( $next[0] - 1 ) . ' pcs' : $tier[0] . '+ pcs';
 						?>
-						<tr><td><?php echo esc_html( $range ); ?></td><td><?php echo esc_html( tales2tiles_peso( $tier[1] ) ); ?> each</td></tr>
+						<tr><td><?php echo esc_html( $range ); ?></td><td><?php echo tales2tiles_sale_peso( $tier[1], $tier[2] ?? 0 ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in tales2tiles_sale_peso(). ?> each</td></tr>
 					<?php endforeach; ?>
 				</tbody></table>
 			<?php else : ?>
-				<p class="price"><?php echo esc_html( tales2tiles_peso( $product['price'] ) ); ?> <span><?php echo esc_html( $product['unit'] ); ?></span></p>
+				<p class="price"><?php echo tales2tiles_sale_peso( $product['price'], $product['was'] ?? 0 ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in tales2tiles_sale_peso(). ?> <span><?php echo esc_html( $product['unit'] ); ?></span></p>
 			<?php endif; ?>
 			<a class="btn sm" href="<?php echo esc_url( $product['url'] ); ?>"><?php esc_html_e( 'Order this', 'tales2tiles' ); ?></a>
 		</div>

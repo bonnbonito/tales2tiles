@@ -26,7 +26,7 @@ if ( ! $tales2tiles_p ) : // Draft or hidden product.
 endif;
 
 $tales2tiles_variants = tales2tiles_variants( $tales2tiles_p );
-list( $tales2tiles_price, $tales2tiles_note ) = tales2tiles_set_price( $tales2tiles_p, $tales2tiles_variants[0][0] );
+list( $tales2tiles_price, $tales2tiles_note, $tales2tiles_was ) = tales2tiles_set_price( $tales2tiles_p, $tales2tiles_variants[0][0] );
 $tales2tiles_slides = tales2tiles_product_slides( $tales2tiles_p );
 ?>
 <main id="app" class="pdp-page" data-product="<?php echo esc_attr( $tales2tiles_key ); ?>">
@@ -64,8 +64,9 @@ $tales2tiles_slides = tales2tiles_product_slides( $tales2tiles_p );
 		</div>
 
 		<div class="pdp-info">
+			<?php tales2tiles_sale_badge( $tales2tiles_p ); ?>
 			<h1><?php echo esc_html( $tales2tiles_p['name'] ); ?></h1>
-			<div class="pdp-price"><strong id="pdpPrice"><?php echo esc_html( $tales2tiles_price ); ?></strong><span id="pdpNote"><?php echo wp_kses( $tales2tiles_note, array( 'b' => array() ) ); ?></span></div>
+			<div class="pdp-price"><s class="was" id="pdpWas"><?php echo esc_html( $tales2tiles_was ); ?></s><strong id="pdpPrice"><?php echo esc_html( $tales2tiles_price ); ?></strong><span id="pdpNote"><?php echo wp_kses( $tales2tiles_note, array( 'b' => array() ) ); ?></span></div>
 			<?php if ( $tales2tiles_p['blurb'] ) : ?>
 				<p class="pdp-blurb"><?php echo esc_html( $tales2tiles_p['blurb'] ); ?></p>
 			<?php endif; ?>

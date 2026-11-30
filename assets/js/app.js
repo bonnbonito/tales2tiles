@@ -180,7 +180,11 @@ async function loadCart() {
 const shipping = () => S.meetup ? 0 : (CONFIG.shippingFee == null ? null : Number(CONFIG.shippingFee)); // Meet up: no shipping.
 const pieces = it => it.qty * (it.copies || 1);
 const productTotal = (k, items = CART) => items.filter(it => it.product === k).reduce((a, it) => a + pieces(it), 0);
-const unitFor = (k, n) => { const p = PRODUCTS[k]; return p.tiers ? (p.tiers.filter(t => n >= t[0]).pop() || p.tiers[0])[1] : p.price; };
+const unitFor = (k, n, was) => { // was: the price before the sale (tier [2] / p.was, inc/products.php).
+  const p = PRODUCTS[k], t = p.tiers ? p.tiers.filter(t => n >= t[0]).pop() || p.tiers[0] : [0, p.price, p.was];
+  return was ? (t[2] ?? t[1]) : t[1];
+};
+const wasPeso = (w, u, f = peso) => w > u ? `<s class="was">${f(w)}</s> ` : ""; // Struck-out pre-sale price.
 const itemUnit = it => unitFor(it.product, productTotal(it.product));
 const itemName = it => PRODUCTS[it.product].name + (it.color ? ` (${it.color})` : "");
 const cartSubtotal = () => CART.reduce((a, it) => a + itemUnit(it) * pieces(it), 0);
@@ -498,8 +502,9 @@ function initProductPage() {
   // Pieces: the dropdown choice, or the typed number when "Other amount…" is picked (kept within min–max).
   const pieces = () => qty.value === "other" ? clamp(parseInt(other.value, 10) || d.min, d.min, d.max) : +qty.value || d.min;
   const price = () => {
-    const q = pieces(), unit = unitFor(k, productTotal(k) + q); // Price breaks count what's already in the cart.
+    const q = pieces(), n = productTotal(k) + q, unit = unitFor(k, n), was = unitFor(k, n, 1); // Price breaks count what's already in the cart.
     $("#pdpPrice").textContent = peso(unit * q);
+    $("#pdpWas").textContent = was > unit ? peso(was * q) : "";
     $("#pdpNote").innerHTML = `for <b>${q}</b> ${q === 1 ? d.unitWord.replace(/s$/, "") : d.unitWord}`;
   };
   qty.onchange = () => {
@@ -577,7 +582,7 @@ function stepOptions(p) {
         <p class="qty-label"><label for="qv">Quantity</label></p>
         <div class="qstep"><button class="iconbtn" id="qm" aria-label="Fewer">−</button><input class="input qty" id="qv" type="number" min="1" max="${d.max}" value="${IT.qty}" inputmode="numeric"><button class="iconbtn" id="qp" aria-label="More">+</button></div>
         ${d.tiers ? `<div class="chips quick" aria-label="Quick pick">${[4, 6, 9, 12, 24].filter(q => q <= d.max).map(q => `<button class="chip" data-quick="${q}">Set of ${q}</button>`).join("")}</div>` : ""}
-        ${d.tiers ? `<table class="tiers wide" id="tiers"><tbody>${d.tiers.map((t, i) => `<tr><td>${tierRange(d, i)}</td><td>${peso0(t[1])} each</td></tr>`).join("")}</tbody></table>` : ""}
+        ${d.tiers ? `<table class="tiers wide" id="tiers"><tbody>${d.tiers.map((t, i) => `<tr><td>${tierRange(d, i)}</td><td>${wasPeso(t[2], t[1], peso0)}${peso0(t[1])} each</td></tr>`).join("")}</tbody></table>` : ""}
         <p class="line" id="line" aria-live="polite"></p>
       </div>
     </div>${navHTML(last ? addLabel() : "Next: upload pictures", [BP().url || TT.urls.order, "Back to product"])}`;
@@ -586,7 +591,7 @@ function stepOptions(p) {
     $("#qv").value = IT.qty;
     $$("[data-quick]").forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.quick === IT.qty)));
     $$("#tiers tr").forEach((tr, i) => tr.classList.toggle("on", d.tiers[i][1] === unit));
-    $("#line").innerHTML = `${IT.qty} × ${peso(unit)} = <b>${peso(unit * IT.qty)}</b>`
+    $("#line").innerHTML = `${IT.qty} × ${wasPeso(unitFor(IT.product, n, 1), unit)}${peso(unit)} = <b>${peso(unit * IT.qty)}</b>`
       + (need ? ` · you'll add ${need} photo${need > 1 ? "s" : ""}${d.sides ? " (front and back)" : ""}` : "")
       + (others ? `<br><span class="hint">The price counts the ${others} already in your cart.</span>` : "")
       + (n < d.min ? `<br><span class="hint">Minimum order is ${d.min} pieces in total. You can split them across several designs.</span>` : "");
@@ -645,8 +650,8 @@ function stepPreview(p) {
     $("#addMore").hidden = IT.photos.length >= need;
     $("#next").disabled = IT.photos.length !== need; // Add to cart only when the set is complete.
     $("#lowNote").hidden = !IT.photos.some(ph => lowRes(ph, d));
-    const unit = unitFor(IT.product, productTotal(IT.product, CART.filter(it => it.id !== IT.id)) + IT.qty);
-    $("#pvline").innerHTML = `${qtyText(IT)}: <b>${peso(unit * IT.qty)}</b>`;
+    const n = productTotal(IT.product, CART.filter(it => it.id !== IT.id)) + IT.qty, unit = unitFor(IT.product, n);
+    $("#pvline").innerHTML = `${qtyText(IT)}: ${wasPeso(unitFor(IT.product, n, 1) * IT.qty, unit * IT.qty)}<b>${peso(unit * IT.qty)}</b>`;
     const full = IT.photos.length >= need, slots = IT.photos.map((_, i) => i).filter(i => d.sides || isFirst(IT.photos, i));
     grid.innerHTML = [...slots, ...Array.from({ length: need - IT.photos.length }, (_, k) => IT.photos.length + k)].map(i => {
       const ph = IT.photos[i], label = photoLabel(i, d, need), n = ph && !d.sides ? timesUsed(IT.photos, ph.id) : 1;
@@ -894,7 +899,7 @@ function cartItemsHTML() {
           <a class="iconlink" href="${esc(TT.urls.order)}?edit=${encodeURIComponent(it.id)}" aria-label="Edit ${esc(d.name)}" title="Edit design">${TOOL.pencil}</a>
           <button class="iconlink" data-rm aria-label="Remove ${esc(d.name)}" title="Remove">${TOOL.trash}</button>
         </div></div>
-      <div class="ci-price"><b>${peso(unit * pieces(it))}</b><span>${pieces(it)} × ${peso(unit)}</span></div>
+      <div class="ci-price"><b>${peso(unit * pieces(it))}</b><span>${pieces(it)} × ${wasPeso(unitFor(it.product, productTotal(it.product), 1), unit)}${peso(unit)}</span></div>
     </li>`;
   }).join("")}</ul>`;
 }

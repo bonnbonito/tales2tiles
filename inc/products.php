@@ -238,6 +238,21 @@ function tales2tiles_product_fields() {
 					'help'    => __( 'Optional. When set, these replace the price above, and the lowest "from" quantity becomes the minimum order.', 'tales2tiles' ),
 				),
 			),
+			'sale_type' => array(
+				'select',
+				__( 'Sale', 'tales2tiles' ),
+				'',
+				array(
+					'choices' => array(
+						''        => __( 'No sale', 'tales2tiles' ),
+						'percent' => __( 'Percent off (%)', 'tales2tiles' ),
+						'minus'   => __( 'Amount off each (₱)', 'tales2tiles' ),
+						'fixed'   => __( 'Sale price each (₱)', 'tales2tiles' ),
+					),
+					'help'    => __( 'Applies to the price and every price break. The original price is shown struck out. "Sale price" only lowers prices above it.', 'tales2tiles' ),
+				),
+			),
+			'sale'      => array( 'number', __( 'Sale amount', 'tales2tiles' ), '' ),
 			'min'   => array( 'int', __( 'Minimum quantity', 'tales2tiles' ), '1' ),
 			'max'   => array( 'int', __( 'Maximum quantity', 'tales2tiles' ), '50' ),
 		),
@@ -321,6 +336,33 @@ function tales2tiles_products() {
 			$p['unit']  = $f( 'unit' );
 		}
 		$p['max'] = max( $p['min'], (int) $f( 'max' ) );
+
+		$amt  = (float) $f( 'sale' );
+		$type = $f( 'sale_type' );
+		$raw  = array(
+			'percent' => static fn( $x ) => $x * ( 100 - min( 100, $amt ) ) / 100,
+			'minus'   => static fn( $x ) => $x - $amt,
+			'fixed'   => static fn( $x ) => min( $x, $amt ),
+		)[ $type ] ?? null;
+		if ( $raw && $amt > 0 ) { // Sale price at [1] (what everything charges), original at [2] / 'was' (struck out).
+			$cut  = static fn( $x ) => max( 0, round( $raw( $x ), 2 ) );
+			$sale = false;
+			if ( $tiers ) {
+				foreach ( $p['tiers'] as &$t ) {
+					$sale = $sale || $cut( $t[1] ) < $t[1];
+					$t    = array( $t[0], $cut( $t[1] ), $t[1] );
+				}
+				unset( $t );
+			} elseif ( $cut( $p['price'] ) < $p['price'] ) {
+				$sale       = true;
+				$p['was']   = $p['price'];
+				$p['price'] = $cut( $p['price'] );
+			}
+			if ( $sale ) {
+				/* translators: %s: percent off. */
+				$p['sale'] = 'percent' === $type ? sprintf( __( '%s%% off', 'tales2tiles' ), min( 100, $amt ) ) : __( 'Sale', 'tales2tiles' );
+			}
+		}
 
 		$colors = (array) $f( 'colors' );
 		if ( $colors ) {

@@ -20,7 +20,7 @@ else :
 			<h1><?php echo esc_html( tales2tiles_field( 'order', 'order_title' ) ); ?></h1>
 			<div class="og-grid">
 				<?php foreach ( tales2tiles_config()['products'] as $tales2tiles_key => $tales2tiles_p ) : ?>
-					<?php list( $tales2tiles_price, $tales2tiles_note ) = tales2tiles_set_price( $tales2tiles_p ); ?>
+					<?php list( $tales2tiles_price, $tales2tiles_note, $tales2tiles_was ) = tales2tiles_set_price( $tales2tiles_p ); ?>
 					<a class="og-card" href="<?php echo esc_url( $tales2tiles_p['url'] ); ?>">
 						<span class="og-img<?php echo $tales2tiles_p['photo'] ? '' : ' art'; ?>">
 							<?php if ( $tales2tiles_p['photo'] ) : ?>
@@ -29,8 +29,8 @@ else :
 								<span data-art="<?php echo esc_attr( $tales2tiles_p['art'] ); ?>"></span>
 							<?php endif; ?>
 						</span>
-						<span class="og-name"><?php echo esc_html( $tales2tiles_p['name'] ); ?></span>
-						<span class="og-price"><b><?php echo esc_html( $tales2tiles_price ); ?></b> <?php echo wp_kses( $tales2tiles_note, array( 'b' => array() ) ); ?></span>
+						<span class="og-name"><?php tales2tiles_sale_badge( $tales2tiles_p ); ?><?php echo esc_html( $tales2tiles_p['name'] ); ?></span>
+						<span class="og-price"><?php if ( $tales2tiles_was ) : ?><s class="was"><?php echo esc_html( $tales2tiles_was ); ?></s> <?php endif; ?><b><?php echo esc_html( $tales2tiles_price ); ?></b> <?php echo wp_kses( $tales2tiles_note, array( 'b' => array() ) ); ?></span>
 					</a>
 				<?php endforeach; ?>
 			</div>

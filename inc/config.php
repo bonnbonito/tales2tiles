@@ -69,17 +69,18 @@ function tales2tiles_config_defaults() {
  *
  * @param array $product Product config.
  * @param int   $qty     Quantity.
+ * @param bool  $was     The price before the sale.
  * @return float
  */
-function tales2tiles_unit_price( $product, $qty ) {
+function tales2tiles_unit_price( $product, $qty, $was = false ) {
 	if ( empty( $product['tiers'] ) ) {
-		return (float) $product['price'];
+		return (float) ( $was ? ( $product['was'] ?? $product['price'] ) : $product['price'] );
 	}
-	$price = $product['tiers'][0][1];
+	$price = $product['tiers'][0];
 	foreach ( $product['tiers'] as $tier ) {
 		if ( $qty >= $tier[0] ) {
-			$price = $tier[1];
+			$price = $tier;
 		}
 	}
-	return (float) $price;
+	return (float) ( $was ? ( $price[2] ?? $price[1] ) : $price[1] );
 }
