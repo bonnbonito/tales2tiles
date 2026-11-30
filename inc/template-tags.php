@@ -142,6 +142,16 @@ function tales2tiles_sale_badge( $p ) {
 }
 
 /**
+ * data-sale attribute: the badge drawn on a product photo box by CSS (the art boxes' innerHTML is replaced by app.js).
+ *
+ * @param array $p Product.
+ * @return string Escaped attribute.
+ */
+function tales2tiles_sale_attr( $p ) {
+	return empty( $p['sale'] ) ? '' : ' data-sale="' . esc_attr( $p['sale'] ) . '"';
+}
+
+/**
  * A product's photos for sliders: its main photo, then its gallery (Products → "Product page").
  * full/w/h feed the PhotoSwipe lightbox, src is the slide, thumb the thumbnail strip.
  *
@@ -200,7 +210,7 @@ function tales2tiles_product_card( $key, $product ) {
 		<?php $slides = tales2tiles_product_slides( $product, 'medium_large' ); ?>
 		<?php if ( $slides ) : ?>
 			<?php // Photo slider (Swiper); a tap opens the lightbox (assets/js/app.js initGallery). ?>
-			<div class="pimg photo swiper pcard-slider">
+			<div class="pimg photo swiper pcard-slider"<?php echo tales2tiles_sale_attr( $product ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in tales2tiles_sale_attr(). ?>>
 				<div class="swiper-wrapper">
 					<?php foreach ( $slides as $i => $slide ) : ?>
 						<a class="swiper-slide" <?php echo tales2tiles_slide_attrs( $slide ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in tales2tiles_slide_attrs(). ?>><img src="<?php echo esc_url( $slide['src'] ); ?>" alt="<?php echo esc_attr( $product['name'] ); ?>" loading="lazy"></a>
@@ -213,10 +223,9 @@ function tales2tiles_product_card( $key, $product ) {
 				<?php endif; ?>
 			</div>
 		<?php else : ?>
-			<div class="pimg art" data-art="<?php echo esc_attr( $product['art'] ); ?>"></div>
+			<div class="pimg art" data-art="<?php echo esc_attr( $product['art'] ); ?>"<?php echo tales2tiles_sale_attr( $product ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in tales2tiles_sale_attr(). ?>></div>
 		<?php endif; ?>
 		<div class="pbody">
-			<?php tales2tiles_sale_badge( $product ); ?>
 			<h4><?php echo esc_html( $product['name'] ); ?></h4>
 			<p class="blurb"><?php echo esc_html( $product['blurb'] ); ?></p>
 			<?php if ( ! empty( $product['colors'] ) ) : ?>

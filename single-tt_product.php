@@ -34,7 +34,7 @@ $tales2tiles_slides = tales2tiles_product_slides( $tales2tiles_p );
 		<div class="pdp-gallery">
 			<?php if ( $tales2tiles_slides ) : ?>
 				<?php // Swiper slider + thumbnails; tapping a slide opens PhotoSwipe (assets/js/app.js initGallery). ?>
-				<div class="swiper pdp-slider">
+				<div class="swiper pdp-slider"<?php echo tales2tiles_sale_attr( $tales2tiles_p ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in tales2tiles_sale_attr(). ?>>
 					<div class="swiper-wrapper">
 						<?php foreach ( $tales2tiles_slides as $tales2tiles_i => $tales2tiles_slide ) : ?>
 							<a class="swiper-slide" <?php echo tales2tiles_slide_attrs( $tales2tiles_slide ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in tales2tiles_slide_attrs(). ?> aria-label=""<?php echo esc_attr( sprintf( /* translators: 1: photo number, 2: photo count. */ __( 'Photo %1$d of %2$d, view full size', 'tales2tiles' ), $tales2tiles_i + 1, count( $tales2tiles_slides ) ) ); ?>">
@@ -59,7 +59,7 @@ $tales2tiles_slides = tales2tiles_product_slides( $tales2tiles_p );
 					</div>
 				<?php endif; ?>
 			<?php else : ?>
-				<div class="pdp-main art" data-art="<?php echo esc_attr( $tales2tiles_p['art'] ); ?>"></div>
+				<div class="pdp-main art" data-art="<?php echo esc_attr( $tales2tiles_p['art'] ); ?>"<?php echo tales2tiles_sale_attr( $tales2tiles_p ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in tales2tiles_sale_attr(). ?>></div>
 			<?php endif; ?>
 		</div>
 

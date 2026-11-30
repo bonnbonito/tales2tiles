@@ -22,7 +22,7 @@ else :
 				<?php foreach ( tales2tiles_config()['products'] as $tales2tiles_key => $tales2tiles_p ) : ?>
 					<?php list( $tales2tiles_price, $tales2tiles_note, $tales2tiles_was ) = tales2tiles_set_price( $tales2tiles_p ); ?>
 					<a class="og-card" href="<?php echo esc_url( $tales2tiles_p['url'] ); ?>">
-						<span class="og-img<?php echo $tales2tiles_p['photo'] ? '' : ' art'; ?>">
+						<span class="og-img<?php echo $tales2tiles_p['photo'] ? '' : ' art'; ?>"<?php echo tales2tiles_sale_attr( $tales2tiles_p ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in tales2tiles_sale_attr(). ?>>
 							<?php if ( $tales2tiles_p['photo'] ) : ?>
 								<img src="<?php echo esc_url( $tales2tiles_p['photo'] ); ?>" alt="" loading="lazy">
 							<?php else : ?>
