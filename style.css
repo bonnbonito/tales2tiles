@@ -3,7 +3,7 @@ Theme Name: Tales to Tiles
 Theme URI: https://talestotiles.com
 Author: Tales to Tiles
 Description: Classic theme for Tales to Tiles photo magnets: editable home page, product cards with photo upload, preview and editor (crop, filters, text), cart, GCash/BPI checkout with receipt upload, discount codes, order emails, order tracking, a shop-owner dashboard with print layouts, and optional Google Drive storage. Products are managed under Products; shop, payment and discount settings under Pages → Order.
-Version: 2.7.38
+Version: 2.7.40
 Requires at least: 6.4
 Requires PHP: 8.0
 License: GPL-2.0-or-later
@@ -34,14 +34,23 @@ button,input,select,textarea{font:inherit;color:inherit}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* Header */
-.topbar{background:var(--rose-d);color:#fff;overflow:hidden;font-size:13.5px;font-weight:500;letter-spacing:.2px}
-.topbar-track{display:flex;width:max-content;animation:tt-marquee var(--dur,20s) linear infinite}
-.topbar:hover .topbar-track,.topbar:focus-within .topbar-track{animation-play-state:paused}
-.topbar-group{display:flex;flex:none;justify-content:space-around;gap:56px;min-width:100vw;margin:0;padding:9px 28px;list-style:none;white-space:nowrap}
+.topbar{position:relative;background:var(--rose-d);color:#fff;overflow:hidden;font-size:13.5px;font-weight:500;letter-spacing:.2px}
+.topbar-group{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 28px;margin:0;padding:9px 28px;list-style:none}
+.topbar-group+.topbar-group,.topbar-pause{display:none}
 .topbar-group li::before{content:"✦";margin-right:12px;opacity:.7}
 .topbar a{color:inherit;text-underline-offset:3px}
-@keyframes tt-marquee{to{transform:translateX(-50%)}}
-@media (prefers-reduced-motion:reduce){.topbar-track{width:auto}.topbar-group{min-width:0;width:100%;flex-wrap:wrap;justify-content:center;gap:4px 28px;white-space:normal}.topbar-group+.topbar-group{display:none}}
+.topbar-pause{position:absolute;inset:0 0 0 auto;width:44px;place-items:center;border:0;padding:0;background:var(--rose-d);box-shadow:-12px 0 12px var(--rose-d);color:#fff;cursor:pointer}
+.topbar .i-play,.topbar.paused .i-pause{display:none}
+.topbar.paused .i-play{display:block}
+.topbar-pause:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+@media (prefers-reduced-motion:no-preference){
+  .topbar-track{display:flex;width:max-content;animation:tt-marquee var(--dur,20s) linear infinite}
+  .topbar-group{flex:none;flex-wrap:nowrap;justify-content:space-around;gap:56px;min-width:100vw;padding-right:72px;white-space:nowrap}
+  .topbar-group+.topbar-group{display:flex}
+  .topbar-pause{display:grid}
+  .topbar.paused .topbar-track,.topbar:hover .topbar-track{animation-play-state:paused}
+}
+@keyframes tt-marquee{to{translate:-50%}}
 .site-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .site-header .wrap{display:flex;align-items:center;gap:20px;height:68px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none}

@@ -296,9 +296,9 @@ function tales2tiles_list_row( $name, $columns, $row ) {
 			echo '</select></label>';
 		} elseif ( 'icon' === $type ) {
 			echo '<label>' . esc_html( $label ) . '<span class="tt-icons"><input type="hidden" name="' . esc_attr( $col ) . '" value="' . esc_attr( $value ) . '">';
-			foreach ( tales2tiles_icon_choices() as $name => $choice_label ) {
-				echo '<button type="button" class="tt-icon" data-icon="' . esc_attr( $name ) . '" title="' . esc_attr( $choice_label ) . '" aria-label="' . esc_attr( $choice_label ) . '" aria-pressed="' . ( $value === $name ? 'true' : 'false' ) . '">';
-				echo tales2tiles_icon( $name ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG.
+			foreach ( tales2tiles_icon_choices() as $icon => $choice_label ) {
+				echo '<button type="button" class="tt-icon" data-icon="' . esc_attr( $icon ) . '" title="' . esc_attr( $choice_label ) . '" aria-label="' . esc_attr( $choice_label ) . '" aria-pressed="' . ( $value === $icon ? 'true' : 'false' ) . '">';
+				echo tales2tiles_icon( $icon ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG.
 				echo '</button>';
 			}
 			echo '</span></label>';

@@ -58,10 +58,11 @@ function tales2tiles_top_banner() {
 	}
 	$secs = max( 15, (int) ( strlen( implode( '', array_column( $items, 0 ) ) ) * .3 ) ); // Same reading speed for short and long text.
 	printf(
-		'<div class="topbar" style="--dur:%1$ds"><div class="topbar-track"><ul class="topbar-group">%2$s</ul><ul class="topbar-group" aria-hidden="true">%3$s</ul></div></div>',
+		'<div class="topbar" style="--dur:%1$ds"><div class="topbar-track"><ul class="topbar-group">%2$s</ul><ul class="topbar-group" aria-hidden="true">%3$s</ul></div><button type="button" class="topbar-pause" aria-label="%4$s"><svg class="i-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="i-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.7l-10-6.5A1 1 0 0 0 8 5.5z"/></svg></button></div>',
 		(int) $secs,
 		$html, // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
-		str_replace( '<a ', '<a tabindex="-1" ', $html ) // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
+		str_replace( '<a ', '<a tabindex="-1" ', $html ), // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
+		esc_attr__( 'Pause banner', 'tales2tiles' )
 	);
 }
 

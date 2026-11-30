@@ -61,6 +61,10 @@ const trackOrder = id => api("track/" + encodeURIComponent(id)).catch(() => null
 $("#menuBtn")?.addEventListener("click", () => { const n = $("#nav"); n.classList.toggle("open"); $("#menuBtn").setAttribute("aria-expanded", n.classList.contains("open")); });
 $$("#nav a").forEach(a => a.addEventListener("click", () => { $("#nav").classList.remove("open"); $("#menuBtn")?.setAttribute("aria-expanded", "false"); }));
 $$("[data-art]").forEach(el => { el.innerHTML = keepsakeArt(el.dataset.art); });
+$(".topbar-pause")?.addEventListener("click", e => { // Top banner: WCAG 2.2.2 needs a visible pause, not just hover.
+  const b = e.currentTarget, paused = b.parentElement.classList.toggle("paused");
+  b.setAttribute("aria-label", paused ? "Play banner" : "Pause banner");
+});
 // Full-size photo viewer (like heartprinted.com / PhotoSwipe): the photo grows out of the one clicked
 // and shrinks back into the current one's thumbnail on close, with the background fading in/out.
 // ‹ × › buttons at the bottom, arrow keys and swipe move between the [data-zoom] photos of one
