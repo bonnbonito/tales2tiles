@@ -2,8 +2,9 @@
 /**
  * Tiny custom-fields engine for the theme's editable pages (classic editor only).
  *
- * Each "box" is a meta box defined in tales2tiles_field_boxes(), either on one page
- * or on every post of a post type:
+ * Each "box" is defined in tales2tiles_field_boxes(): a meta box on one page or on every post of a post type,
+ * or an admin page saved to an option ('option' key):
+ * - site    → Site Options (inc/site-fields.php)
  * - home    → Pages → Home  (inc/home-fields.php)
  * - order   → Pages → Order (inc/order-fields.php)
  * - product → each Products post (inc/products.php)
@@ -11,6 +12,7 @@
  * A field is array( type, label, default, options ):
  * - text, textarea (new line = line break), html (limited HTML), url, email
  * - number (blank allowed), int
+ * - datetime: "YYYY-MM-DDTHH:MM" in the site's time zone (blank allowed); compare as strings with current_datetime()
  * - select (options 'choices' => array( value => label )), checkbox ('1' or '')
  * - gallery: several images, saved as comma-separated attachment IDs (e.g. "12,15,9")
  * - image (attachment ID; a key named img_{x} previews the bundled assets/img/{x})
@@ -60,6 +62,12 @@ function tales2tiles_field_boxes() {
 			'sections'  => 'tales2tiles_product_fields',
 			'cap'       => 'manage_options',
 		),
+		'site'    => array(
+			'option'   => 'tales2tiles_site',
+			'title'    => __( 'Site Options', 'tales2tiles' ),
+			'sections' => 'tales2tiles_site_fields',
+			'cap'      => 'manage_options',
+		),
 	);
 }
 
@@ -91,14 +99,15 @@ function tales2tiles_field_map( $box ) {
  *
  * @param string $box     Box name.
  * @param string $key     Field key.
- * @param int    $post_id Post ID, for post-type boxes (page boxes know their page).
+ * @param int    $post_id Post ID, for post-type boxes (page and option boxes know where they're saved).
  * @return mixed String, or array for list fields.
  */
 function tales2tiles_field( $box, $key, $post_id = 0 ) {
 	static $saved = array();
-	$id = $post_id ? $post_id : ( tales2tiles_field_boxes()[ $box ]['page'] ?? 0 );
+	$def = tales2tiles_field_boxes()[ $box ];
+	$id  = $post_id ? $post_id : ( $def['page'] ?? 0 );
 	if ( ! isset( $saved[ $box ][ $id ] ) ) {
-		$saved[ $box ][ $id ] = $id ? (array) get_post_meta( $id, tales2tiles_field_boxes()[ $box ]['meta'], true ) : array();
+		$saved[ $box ][ $id ] = isset( $def['option'] ) ? (array) get_option( $def['option'], array() ) : ( $id ? (array) get_post_meta( $id, $def['meta'], true ) : array() );
 	}
 	if ( array_key_exists( $key, $saved[ $box ][ $id ] ) ) {
 		return $saved[ $box ][ $id ][ $key ];
@@ -114,7 +123,7 @@ function tales2tiles_field( $box, $key, $post_id = 0 ) {
  */
 function tales2tiles_box_for( $post ) {
 	foreach ( tales2tiles_field_boxes() as $box => $def ) {
-		if ( isset( $def['post_type'] ) ? $def['post_type'] === $post->post_type : ( 'page' === $post->post_type && $def['page'] && (int) $post->ID === (int) $def['page'] ) ) {
+		if ( isset( $def['post_type'] ) ? $def['post_type'] === $post->post_type : ( 'page' === $post->post_type && ! empty( $def['page'] ) && (int) $post->ID === (int) $def['page'] ) ) {
 			return $box;
 		}
 	}
@@ -134,10 +143,17 @@ function tales2tiles_add_field_box( $post_type, $post ) {
 	}
 	remove_post_type_support( $post_type, 'editor' );
 	add_meta_box( 'tales2tiles-' . $box, tales2tiles_field_boxes()[ $box ]['title'], 'tales2tiles_field_box_html', $post_type, 'normal', 'high', array( 'box' => $box ) );
+	tales2tiles_field_assets();
+}
+add_action( 'add_meta_boxes', 'tales2tiles_add_field_box', 10, 2 );
+
+/**
+ * Media library and admin-fields.js for the field inputs.
+ */
+function tales2tiles_field_assets() {
 	wp_enqueue_media();
 	wp_enqueue_script( 'tales2tiles-fields', get_template_directory_uri() . '/assets/js/admin-fields.js', array(), TALES2TILES_VERSION, true );
 }
-add_action( 'add_meta_boxes', 'tales2tiles_add_field_box', 10, 2 );
 
 /**
  * Meta box markup.
@@ -146,7 +162,16 @@ add_action( 'add_meta_boxes', 'tales2tiles_add_field_box', 10, 2 );
  * @param array   $metabox Meta box args.
  */
 function tales2tiles_field_box_html( $post, $metabox ) {
-	$box = $metabox['args']['box'];
+	tales2tiles_fields_html( $metabox['args']['box'], $post->ID );
+}
+
+/**
+ * A box's nonce and inputs, one table per section.
+ *
+ * @param string $box     Box name.
+ * @param int    $post_id Post being edited, 0 for option boxes.
+ */
+function tales2tiles_fields_html( $box, $post_id = 0 ) {
 	wp_nonce_field( 'tales2tiles_' . $box, 'tales2tiles_' . $box . '_nonce' );
 	echo '<style>.tt-row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;border:1px solid #c3c4c7;padding:8px 12px;margin-bottom:8px;background:#fff}.tt-row label{display:flex;flex-direction:column;gap:2px}.tt-row .tt-wide{flex:1 1 100%}.tt-row-actions{margin-left:auto}.tt-image img{max-width:200px;height:auto;display:block;margin-bottom:8px}.tt-image img[src=""]{display:none}.tt-gallery-thumbs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.tt-gallery-thumbs img{width:72px;height:72px;object-fit:cover;border-radius:4px}.tt-focus{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.tt-focus-pick{position:relative;display:inline-block;cursor:crosshair;line-height:0;touch-action:none;user-select:none}.tt-focus-pick img{max-width:320px;max-height:240px;border-radius:4px}.tt-focus-dot{position:absolute;width:18px;height:18px;margin:-11px 0 0 -11px;border:2px solid #fff;border-radius:50%;background:#2271b1;box-shadow:0 0 0 2px #2271b1,0 1px 4px rgba(0,0,0,.5);pointer-events:none}.tt-focus figure{margin:0;text-align:center;font-size:12px;color:#646970}.tt-focus-crop{overflow:hidden;border-radius:4px;background:#ddd;margin-bottom:4px}.tt-focus-crop img{width:100%;height:100%;object-fit:cover;display:block}.tt-focus-crop.wide{width:200px;aspect-ratio:16/10}.tt-focus-crop.square{width:125px;aspect-ratio:1}.tt-icons{display:flex;flex-wrap:wrap;gap:4px}.tt-icon{width:34px;height:34px;padding:0;display:grid;place-items:center;border:1px solid #c3c4c7;background:#fff;border-radius:4px;cursor:pointer;color:#1d2327}.tt-icon[aria-pressed=true]{border-color:#2271b1;box-shadow:0 0 0 1px #2271b1;color:#2271b1}.tt-icon svg{width:20px;height:20px}</style>';
 	foreach ( call_user_func( tales2tiles_field_boxes()[ $box ]['sections'] ) as $section => $fields ) {
@@ -154,7 +179,7 @@ function tales2tiles_field_box_html( $post, $metabox ) {
 		foreach ( $fields as $key => $field ) {
 			$id = 'tt-' . $box . '-' . $key;
 			echo '<tr><th scope="row"><label for="' . esc_attr( $id ) . '">' . esc_html( $field[1] ) . '</label></th><td>';
-			tales2tiles_field_input( $id, 'tt_' . $box . '[' . $key . ']', $key, $field, tales2tiles_field( $box, $key, $post->ID ) );
+			tales2tiles_field_input( $id, 'tt_' . $box . '[' . $key . ']', $key, $field, tales2tiles_field( $box, $key, $post_id ) );
 			if ( ! empty( $field[3]['help'] ) ) {
 				echo '<p class="description">' . esc_html( $field[3]['help'] ) . '</p>';
 			}
@@ -242,6 +267,9 @@ function tales2tiles_field_input( $id, $name, $key, $field, $value ) {
 		case 'int':
 			printf( '<input type="number" class="small-text" min="0" step="%1$s" id="%2$s" name="%3$s" value="%4$s">', 'int' === $field[0] ? '1' : 'any', esc_attr( $id ), esc_attr( $name ), esc_attr( $value ) );
 			break;
+		case 'datetime':
+			printf( '<input type="datetime-local" id="%1$s" name="%2$s" value="%3$s">', esc_attr( $id ), esc_attr( $name ), esc_attr( $value ) );
+			break;
 		default: // text, url, email.
 			printf( '<input type="%1$s" class="large-text" id="%2$s" name="%3$s" value="%4$s">', 'text' === $field[0] ? 'text' : esc_attr( $field[0] ), esc_attr( $id ), esc_attr( $name ), esc_attr( $value ) );
 	}
@@ -326,6 +354,8 @@ function tales2tiles_sanitize_field( $field, $value ) {
 			return is_numeric( $value ) ? (string) max( 0, round( (float) $value, 2 ) ) : '';
 		case 'color':
 			return (string) sanitize_hex_color( $value );
+		case 'datetime':
+			return preg_match( '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $value ) ? $value : '';
 		case 'focus':
 			return preg_match( '/^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/', $value ) ? $value : $field[2];
 		case 'textarea':
@@ -360,7 +390,21 @@ function tales2tiles_save_field_box( $post_id, $post ) {
 	) {
 		return;
 	}
-	$input = wp_unslash( (array) $_POST[ 'tt_' . $box ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized per field below.
+	$meta = tales2tiles_field_boxes()[ $box ]['meta'];
+	// Values of fields no longer on screen (e.g. a product's print shape and size) are kept, not wiped.
+	$old = get_post_meta( $post_id, $meta, true );
+	update_post_meta( $post_id, $meta, array_merge( is_array( $old ) ? $old : array(), tales2tiles_clean_fields( $box ) ) );
+}
+add_action( 'save_post', 'tales2tiles_save_field_box', 10, 2 );
+
+/**
+ * A box's submitted values ($_POST['tt_{box}']), sanitized per field. The caller checks the nonce and capability.
+ *
+ * @param string $box Box name.
+ * @return array
+ */
+function tales2tiles_clean_fields( $box ) {
+	$input = wp_unslash( (array) ( $_POST[ 'tt_' . $box ] ?? array() ) ); // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- verified by the caller, sanitized per field below.
 	$clean = array();
 	foreach ( tales2tiles_field_map( $box ) as $key => $field ) {
 		if ( 'list' !== $field[0] ) {
@@ -378,9 +422,5 @@ function tales2tiles_save_field_box( $post_id, $post ) {
 			}
 		}
 	}
-	$meta = tales2tiles_field_boxes()[ $box ]['meta'];
-	// Values of fields no longer on screen (e.g. a product's print shape and size) are kept, not wiped.
-	$old  = get_post_meta( $post_id, $meta, true );
-	update_post_meta( $post_id, $meta, array_merge( is_array( $old ) ? $old : array(), $clean ) );
+	return $clean;
 }
-add_action( 'save_post', 'tales2tiles_save_field_box', 10, 2 );

@@ -41,6 +41,31 @@ function tales2tiles_peso( $n ) {
 }
 
 /**
+ * Scrolling top banner (Site Options → "Top banner") while it's on and inside its start/stop dates.
+ * The messages are printed twice so the CSS loop is seamless; the copy is hidden from screen readers.
+ */
+function tales2tiles_top_banner() {
+	$items = (array) tales2tiles_site( 'bar_items' );
+	$now   = current_datetime()->format( 'Y-m-d\TH:i' );
+	$start = tales2tiles_site( 'bar_start' );
+	$end   = tales2tiles_site( 'bar_end' );
+	if ( '1' !== tales2tiles_site( 'bar_on' ) || ! $items || ( $start && $now < $start ) || ( $end && $now >= $end ) ) {
+		return;
+	}
+	$html = '';
+	foreach ( $items as list( $text, $url ) ) {
+		$html .= '<li>' . ( $url ? '<a href="' . esc_url( $url ) . '">' . esc_html( $text ) . '</a>' : esc_html( $text ) ) . '</li>';
+	}
+	$secs = max( 15, (int) ( strlen( implode( '', array_column( $items, 0 ) ) ) * .3 ) ); // Same reading speed for short and long text.
+	printf(
+		'<div class="topbar" style="--dur:%1$ds"><div class="topbar-track"><ul class="topbar-group">%2$s</ul><ul class="topbar-group" aria-hidden="true">%3$s</ul></div></div>',
+		(int) $secs,
+		$html, // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
+		str_replace( '<a ', '<a tabindex="-1" ', $html ) // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above.
+	);
+}
+
+/**
  * Inline SVG icon. Markup is static and trusted.
  *
  * @param string $name Icon name.

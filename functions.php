@@ -17,6 +17,7 @@ require get_template_directory() . '/inc/emails.php';
 require get_template_directory() . '/inc/fields.php';
 require get_template_directory() . '/inc/home-fields.php';
 require get_template_directory() . '/inc/order-fields.php';
+require get_template_directory() . '/inc/site-fields.php';
 require get_template_directory() . '/inc/products.php';
 
 /**

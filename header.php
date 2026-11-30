@@ -16,6 +16,7 @@ $tales2tiles_home = home_url( '/' );
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 <a class="sr" href="#app"><?php esc_html_e( 'Skip to content', 'tales2tiles' ); ?></a>
+<?php tales2tiles_top_banner(); ?>
 
 <header class="site-header">
 	<div class="wrap">
