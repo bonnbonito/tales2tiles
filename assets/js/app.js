@@ -398,7 +398,7 @@ const S = {
   d: (({ meetup: _m, ...r }) => ({ name: "", phone: "", email: "", address: "", city: "", province: "", postal: "", via: "facebook", user: "", ...r, notes: ls("tt-note") || "" }))(savedDetails()), // notes: also typed in the slide-in cart
   meetup: !!savedDetails().meetup, // Meet up instead of delivery.
   remember: true, // "Remember my details": contact + address kept in this browser (localStorage tt-details) for next time.
-  receipt: null, payMethod: "", payRef: "", upload: null, // upload: { token, sig } once the payment step sent the photos to Drive.
+  receipt: null, payMethod: "", payRef: "", upload: null, // upload: { token, sig } once Submit order sent the photos to Drive.
   hq: true // Also send the untouched original files after the order (uploadOriginals).
 };
 let render = () => {};
@@ -1075,9 +1075,7 @@ function stepPay(p) {
       </div>
       <div class="receipt-prev" id="rprev">${S.receipt ? `<img src="${S.receipt}" alt="Your receipt">` : "Your receipt will show here"}</div>
     </div>
-    ${cartPhotos() ? `<label class="hint" style="display:flex;gap:8px;align-items:flex-start;margin-top:18px"><input type="checkbox" id="hqc"${S.hq ? " checked" : ""}> <span>Also send my original full-quality photos (recommended; uses more mobile data)</span></label>` : ""}
     ${navHTML()}`;
-  $("#hqc")?.addEventListener("change", e => { S.hq = e.target.checked; });
   $("#ref").oninput = e => S.payRef = e.target.value;
   const take = async f => {
     if (!f) return; if (f.size > 10 * 1024 * 1024) return toast("That file is over 10 MB. Try a screenshot instead.");
@@ -1089,18 +1087,19 @@ function stepPay(p) {
   ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("over"); }));
   ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("over"); }));
   dz.addEventListener("drop", e => take(e.dataTransfer.files[0]));
-  bindNav(() => S.receipt ? "" : "Upload your payment receipt to continue.", () => sendPhotos(p));
+  bindNav(() => S.receipt ? "" : "Upload your payment receipt to continue.");
 }
 
-/* Payment step → Next: send the photos straight to Google Drive (inc/drive.php "direct uploads") with a progress card.
+/* Review step → Submit order: send the photos straight to Google Drive (inc/drive.php "direct uploads") with a progress card.
    Each print file (photo-001.jpg …, same order as the server) and, if chosen, each photo's original goes to its own
-   one-file Google upload link. S.upload = { token, sig } when done; Place order then sends only the order details.
-   No Drive connected, or "Send with my order instead": S.upload stays null and Place order uploads through the website. */
+   one-file Google upload link. S.upload = { token, sig } when done; submitOrder then sends only the order details.
+   No Drive connected, or "Send with my order instead": S.upload stays null and submitOrder uploads through the website. */
 const uploadSig = () => JSON.stringify([S.hq, CART.map(it => [it.id, it.qty, it.copies || 1, it.photos.map(ph => [ph.id, ph.crop])])]);
 const ORIG_EXT = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heic" };
 async function sendPhotos(p) {
-  if (!cartPhotos() || S.upload?.sig === uploadSig()) return go(S.step + 1); // Nothing to send, or already sent and unchanged.
+  if (!cartPhotos() || S.upload?.sig === uploadSig()) return submitOrder(); // Nothing to send, or already sent and unchanged.
   S.upload = null;
+  const place = () => { go(S.step); submitOrder(); }; // Back to the review panel so submitOrder has its button.
   const jobs = [], seen = new Set();
   let n = 0;
   for (const it of CART) for (const ph of it.photos) {
@@ -1140,7 +1139,7 @@ async function sendPhotos(p) {
     window.addEventListener("beforeunload", keepOpen);
     try {
       start ||= await api("uploads", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ count: n }) });
-      if (!start.drive) { window.removeEventListener("beforeunload", keepOpen); return go(S.step + 1); } // Drive not set up: the website takes the photos at Place order.
+      if (!start.drive) { window.removeEventListener("beforeunload", keepOpen); return place(); } // Drive not set up: the website takes the photos at Place order.
       await loadTextFonts(prints.map(j => j.ph)); // Text must print in its own font.
       const queue = jobs.filter(j => j.frac < 1);
       const worker = async () => { for (let j; (j = queue.shift());) await sendOne(j); };
@@ -1149,8 +1148,8 @@ async function sendPhotos(p) {
       window.removeEventListener("beforeunload", keepOpen);
       p.querySelector(".upc").classList.add("is-done");
       $(".upc-icon", p).innerHTML = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-      $("#upTitle").textContent = "All your photos are in!"; $("#upSub").textContent = "Safe and sound. Taking you to the last step…";
-      setTimeout(() => go(S.step + 1), 1100);
+      $("#upTitle").textContent = "All your photos are in!"; $("#upSub").textContent = "Safe and sound. Placing your order…";
+      setTimeout(place, 1100);
     } catch (e) {
       window.removeEventListener("beforeunload", keepOpen);
       if (/expired/i.test(e.message)) { start = null; jobs.forEach(j => { j.frac = 0; j.tile?.classList.remove("ok"); }); show(); } // Start over with a new upload.
@@ -1189,7 +1188,7 @@ async function sendPhotos(p) {
     }
   };
   $("#upRetry").onclick = run;
-  $("#upSkip").onclick = () => { S.upload = null; go(S.step + 1); };
+  $("#upSkip").onclick = () => { S.upload = null; place(); };
   show();
   run();
 }
@@ -1207,7 +1206,7 @@ function stepReview(p) {
     ${navHTML("Submit order")}`;
   $("#hqc")?.addEventListener("change", e => { S.hq = e.target.checked; });
   $$("[data-to]").forEach(b => b.onclick = () => go(+b.dataset.to));
-  bindNav(() => cartProblems()[0] || "", submitOrder);
+  bindNav(() => cartProblems()[0] || "", () => sendPhotos(p));
 }
 async function submitOrder() {
   const btn = $("#next"); btn.disabled = true;
