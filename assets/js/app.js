@@ -222,6 +222,7 @@ const isFirst = (list, i) => list.findIndex(q => q.id === list[i].id) === i;
 const timesUsed = (list, id) => list.filter(q => q.id === id).length;
 function photoAspect(ph, d) { if (d.circle) return 1; const a = d.mm[0] / d.mm[1]; return d.orient && ph.crop.land ? 1 / a : a; }
 const mmPx = mm => Math.round(mm / 25.4 * 300);
+const SAFE_MM = 1; // Editor guide: the cut may trim up to this much off each edge (pins use their own ring).
 function outSize(ph, d) { let w = mmPx(d.mm[0]), h = mmPx(d.mm[1]); if (d.orient && ph.crop.land) [w, h] = [h, w]; return [w, h]; }
 function readAsDataURL(file) { return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); }); }
 function loadImg(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
@@ -706,7 +707,7 @@ function stepAdjust(p, opts = {}) {
   p.innerHTML = `<h2>Edit photo</h2><p class="sub">Drag to move, zoom to fill the ${d.circle ? "circle" : "frame"}. Add a filter or text if you like. What you see is what we print.</p>
     <div class="crop-wrap">
       <div><div class="crop-stage" id="stage"><div class="crop-frame ${d.circle ? "circle" : ""} ${d.pin ? "pin" : ""}" id="frame"><canvas id="cv"></canvas><div class="grid3"></div></div></div>
-        <p class="hint" id="which"></p><p class="note warn" id="lowres" hidden></p></div>
+        <p class="hint" id="which"></p>${d.pin ? "" : `<p class="note"><b>Safe zone:</b> keep faces and text inside the dashed line. Up to ${SAFE_MM} mm outside it may be trimmed when we cut your print.</p>`}<p class="note warn" id="lowres" hidden></p></div>
       <div class="ctrls">
         <div class="seg adj-tabs" id="tabs"><button data-tab="crop">Crop</button><button data-tab="look">Filters</button><button data-tab="light">Adjust</button><button data-tab="text">Text</button></div>
         <div class="adj-pane" data-pane="crop">
@@ -746,6 +747,8 @@ function stepAdjust(p, opts = {}) {
     const avail = Math.min(stage.clientWidth - 36, 460), maxH = Math.min(window.innerHeight * .55, 460);
     W = avail; H = W / a; if (H > maxH) { H = maxH; W = H * a; }
     W = Math.round(W); H = Math.round(H);
+    const [w, h] = outSize(cur(), d), s = mmPx(SAFE_MM);
+    frame.style.setProperty("--safe", `${s / h * 100}% ${s / w * 100}%`);
   };
   $("#strip").innerHTML = IT.photos.map((ph, i) => d.sides || isFirst(IT.photos, i) ? `<button data-i="${i}" aria-label="${photoLabel(i, d, need)}" role="listitem"><canvas class="${d.circle ? "round" : ""}"></canvas>${ph.seen ? '<span class="seen"></span>' : ""}</button>` : "").join("");
   const thumbs = {}; $$("#strip button").forEach(b => thumbs[b.dataset.i] = $("canvas", b));

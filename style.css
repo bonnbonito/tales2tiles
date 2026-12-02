@@ -3,7 +3,7 @@ Theme Name: Tales to Tiles
 Theme URI: https://talestotiles.com
 Author: Tales to Tiles
 Description: Classic theme for Tales to Tiles photo magnets: editable home page, product cards with photo upload, preview and editor (crop, filters, text), cart, GCash/BPI checkout with receipt upload, discount codes, order emails, order tracking, a shop-owner dashboard with print layouts, and optional Google Drive storage. Products are managed under Products; shop, payment and discount settings under Pages → Order.
-Version: 2.7.41
+Version: 2.7.43
 Requires at least: 6.4
 Requires PHP: 8.0
 License: GPL-2.0-or-later
@@ -260,7 +260,8 @@ table.tiers.wide{max-width:340px;margin-top:14px}
 #shipBlock,#meetBlock{display:contents}
 #shipBlock[hidden],#meetBlock[hidden]{display:none}
 .crop-frame.circle{border-radius:50%}
-.crop-frame.pin::after{content:"";position:absolute;inset:8.57%;border:2px dashed rgba(255,255,255,.95);border-radius:50%;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.crop-frame::after{content:"";position:absolute;inset:var(--safe,0);border:2px dashed rgba(255,255,255,.95);border-radius:inherit;pointer-events:none;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.crop-frame.pin::after{inset:8.57%}
 canvas.round,.strip canvas.round,.mini canvas.round{border-radius:50%}
 .pthumb.round{border-radius:50%}
 .pthumb-wrap{margin:0}
