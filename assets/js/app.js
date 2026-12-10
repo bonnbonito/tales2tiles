@@ -1211,12 +1211,11 @@ function stepReview(p) {
   p.innerHTML = `<h2>Review and submit</h2><p class="sub">Check everything once more. We start making your order after we confirm your payment.</p>
     <div class="review-sec"><h3>Items <button class="linkbtn" data-to="0">Edit</button></h3>
       ${CART.map(it => `<p>${esc(itemName(it))} · ${itemLine(it)}${it.photos.length ? ` · ${it.photos.length} photo${it.photos.length > 1 ? "s" : ""}` : ""}</p>`).join("")}
-      ${n && S.upload?.sig === uploadSig() ? `<p class="hint" style="margin-top:8px">✓ Photos sent${S.hq ? " with your full-quality originals" : ""}</p>` : n ? `<label class="hint" style="display:flex;gap:8px;align-items:flex-start;margin-top:10px"><input type="checkbox" id="hqc"${S.hq ? " checked" : ""}> <span>Also send my original full-quality photos (recommended; uses more mobile data)</span></label>` : ""}</div>
+      ${n && S.upload?.sig === uploadSig() ? `<p class="hint" style="margin-top:8px">✓ Photos sent${S.hq ? " with your full-quality originals" : ""}</p>` : ""}</div>
     <div class="review-sec"><h3>${S.meetup ? "Meet up" : "Deliver to"} <button class="linkbtn" data-to="1">Edit</button></h3>
       <p><b style="color:var(--ink)">${esc(d.name)}</b> · ${esc(d.phone)}${d.email ? " · " + esc(d.email) : ""}${S.meetup ? (viaLine(d.via, d.user) ? `<br>${esc(viaLine(d.via, d.user))}` : "") : `<br>${esc(d.address)}, ${esc(d.city)}, ${esc(d.province)} ${esc(d.postal)}`}</p></div>
     <div class="review-sec"><h3>Payment <button class="linkbtn" data-to="2">Edit</button></h3><p>${S.payRef ? `Ref. ${esc(S.payRef)} · ` : ""}Receipt attached</p></div>
     ${navHTML("Submit order")}`;
-  $("#hqc")?.addEventListener("change", e => { S.hq = e.target.checked; });
   $$("[data-to]").forEach(b => b.onclick = () => go(+b.dataset.to));
   bindNav(() => cartProblems()[0] || "", () => sendPhotos(p));
 }
