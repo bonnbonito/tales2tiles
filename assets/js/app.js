@@ -1103,7 +1103,7 @@ function stepPay(p) {
 }
 
 /* Review step → Submit order: send the photos straight to Google Drive (inc/drive.php "direct uploads") with a progress card.
-   Each print file (photo-001.jpg …, same order as the server) and, if chosen, each photo's original goes to its own
+   Each print file (001-photo.jpg …, same order as the server) and, if chosen, each photo's original goes to its own
    one-file Google upload link. S.upload = { token, sig } when done; submitOrder then sends only the order details.
    No Drive connected, or "Send with my order instead": S.upload stays null and submitOrder uploads through the website. */
 const uploadSig = () => JSON.stringify([S.hq, CART.map(it => [it.id, it.qty, it.copies || 1, it.photos.map(ph => [ph.id, ph.crop])])]);
@@ -1116,10 +1116,10 @@ async function sendPhotos(p) {
   let n = 0;
   for (const it of CART) for (const ph of it.photos) {
     const name = String(++n).padStart(3, "0");
-    jobs.push({ name: `photo-${name}.jpg`, it, ph, est: 400e3, frac: 0 });
+    jobs.push({ name: `${name}-photo.jpg`, it, ph, est: 400e3, frac: 0 });
     const ext = ORIG_EXT[ph.file.type] || (/\.hei[cf]$/i.test(ph.file.name) ? "heic" : "");
     if (S.hq && ext && ph.file.size <= 30 * 1024 * 1024 && !seen.has(ph.id)) { // Same photo printed several times: its original once.
-      seen.add(ph.id); jobs.push({ name: `original-${name}.${ext}`, file: ph.file, est: ph.file.size, frac: 0 });
+      seen.add(ph.id); jobs.push({ name: `${name}-original.${ext}`, file: ph.file, est: ph.file.size, frac: 0 });
     }
   }
   const prints = jobs.filter(j => j.ph), total = jobs.reduce((a, j) => a + j.est, 0);

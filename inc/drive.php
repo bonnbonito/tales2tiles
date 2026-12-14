@@ -455,8 +455,8 @@ function tales2tiles_drive_queue_pending() {
 
 /* ---------- Direct uploads: the customer's browser sends photos straight to Drive (checkout step 4) ---------- */
 
-// Files a direct upload may contain: print files (photo-001.jpg …) and full-quality originals.
-const TALES2TILES_DIRECT_NAME = '/^(photo|original)-(\d{3})\.(jpg|png|webp|heic)$/';
+// Files a direct upload may contain: print files (001-photo.jpg …) and full-quality originals (001-original.ext).
+const TALES2TILES_DIRECT_NAME = '/^(\d{3})-(photo|original)\.(jpg|png|webp|heic)$/';
 
 /**
  * POST uploads {count} — start a direct upload: a temporary Drive folder and a secret token.
@@ -519,7 +519,7 @@ function tales2tiles_rest_direct_session( WP_REST_Request $request ) {
 	$name = (string) $request->get_param( 'name' );
 	$size = (int) $request->get_param( 'size' );
 	$max  = 30 * MB_IN_BYTES; // Print files are full-resolution crops too, so as big as originals can be.
-	if ( ! preg_match( TALES2TILES_DIRECT_NAME, $name, $m ) || (int) $m[2] < 1 || (int) $m[2] > $upload['count'] || $size < 1 || $size > $max ) {
+	if ( ! preg_match( TALES2TILES_DIRECT_NAME, $name, $m ) || (int) $m[1] < 1 || (int) $m[1] > $upload['count'] || $size < 1 || $size > $max ) {
 		return tales2tiles_error( __( 'This photo can\'t be uploaded.', 'tales2tiles' ) );
 	}
 	if ( $upload['sessions'] >= 3 * $upload['count'] ) { // Retries allowed, endless uploads not.
@@ -632,7 +632,7 @@ function tales2tiles_drive_check_upload( $token, $photos ) {
 		$page = (string) ( $list['nextPageToken'] ?? '' );
 	} while ( $page );
 	for ( $i = 1; $i <= $photos; $i++ ) {
-		if ( ! isset( $files[ sprintf( 'photo-%03d.jpg', $i ) ] ) ) {
+		if ( ! isset( $files[ sprintf( '%03d-photo.jpg', $i ) ] ) ) {
 			return tales2tiles_error( __( 'Some photos didn\'t finish uploading. Go back to the Receipt step and click Next to send them again.', 'tales2tiles' ) );
 		}
 	}
@@ -672,7 +672,7 @@ function tales2tiles_drive_attach_upload( $post_id, $order, $upload, $url ) {
 		)
 	);
 	foreach ( $upload['files'] as $name => $id ) {
-		if ( preg_match( '/^original-(\d{3})\./', $name, $m ) && (int) $m[1] <= count( $order['photos'] ) ) {
+		if ( preg_match( '/^(\d{3})-original\./', $name, $m ) && (int) $m[1] <= count( $order['photos'] ) ) {
 			add_post_meta( $post_id, '_tt_original', array( (int) $m[1] - 1, $url . '/' . $name ) ); // Served from Drive by tales2tiles_drive_serve_file().
 		}
 	}
@@ -719,7 +719,7 @@ add_action(
 	static function () {
 		register_rest_route(
 			'tales2tiles/v1',
-			'/orders/(?P<id>' . TALES2TILES_ID_REGEX . ')/files/(?P<file>(?:receipt|photo-\d{3}|original-\d{3})\.(?:jpg|png|webp|heic))',
+			'/orders/(?P<id>' . TALES2TILES_ID_REGEX . ')/files/(?P<file>(?:receipt|photo-\d{3}|\d{3}-photo|original-\d{3}|\d{3}-original)\.(?:jpg|png|webp|heic))',
 			array(
 				'methods'             => 'GET',
 				'callback'            => 'tales2tiles_drive_serve_file',
@@ -753,7 +753,7 @@ function tales2tiles_drive_serve_file( WP_REST_Request $request ) {
 		'heic' => 'image/heic',
 	);
 	header( 'Content-Type: ' . $types[ pathinfo( $request['file'], PATHINFO_EXTENSION ) ] );
-	if ( str_starts_with( $request['file'], 'original-' ) ) {
+	if ( preg_match( '/^(?:original-|\d{3}-original\.)/', $request['file'] ) ) {
 		header( 'Content-Disposition: attachment; filename="' . $request['id'] . '-' . $request['file'] . '"' ); // Download, keeping the full file.
 	}
 	header( 'Cache-Control: private, max-age=86400' );

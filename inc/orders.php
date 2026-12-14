@@ -485,7 +485,7 @@ function tales2tiles_rest_create_order( WP_REST_Request $request ) {
 	}
 
 	// Photos arrive as JPEG/PNG data URLs (text fields), which sidesteps PHP's max_file_uploads limit.
-	// One flat list for the whole order (photo-001… on disk); each item remembers its slice.
+	// One flat list for the whole order (001-photo… on disk); each item remembers its slice.
 	$photos = array();
 	foreach ( $items as $i => $item ) {
 		$items[ $i ]['photoFrom'] = count( $photos );
@@ -527,7 +527,7 @@ function tales2tiles_rest_create_order( WP_REST_Request $request ) {
 	$receipt_url = $move( $receipt['tmp_name'], 'receipt.' . $receipt_ext );
 	$photo_urls  = array();
 	foreach ( $photos as $i => $photo ) {
-		$name = sprintf( 'photo-%03d.%s', $i + 1, $photo['ext'] );
+		$name = sprintf( '%03d-photo.%s', $i + 1, $photo['ext'] );
 		if ( $upload ) { // In Drive only; the dashboard loads it through tales2tiles_drive_serve_file().
 			$photo_urls[] = $url . '/' . $name;
 			continue;
@@ -656,7 +656,7 @@ function tales2tiles_rest_upload_original( WP_REST_Request $request ) {
 	$uploads = wp_upload_dir();
 	$folder  = substr( dirname( $order['receipt'] ), strlen( $uploads['baseurl'] ) );
 	$dir     = $uploads['basedir'] . $folder;
-	$name    = sprintf( 'original-%03d.%s', $index + 1, $ext );
+	$name    = sprintf( '%03d-original.%s', $index + 1, $ext );
 	if ( ! wp_mkdir_p( $dir ) || ! move_uploaded_file( $file['tmp_name'], $dir . '/' . $name ) ) {
 		return new WP_Error( 'tales2tiles_storage', __( 'We could not save this photo. Please try again.', 'tales2tiles' ), array( 'status' => 500 ) );
 	}
