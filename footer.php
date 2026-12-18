@@ -14,9 +14,11 @@ $tales2tiles_home = home_url( '/' );
 			<a class="logo" href="<?php echo esc_url( $tales2tiles_home ); ?>"><img class="brand-logo" src="<?php echo esc_url( tales2tiles_img( 'logo' ) ); ?>" alt="<?php esc_attr_e( 'Tales to Tiles photo magnets', 'tales2tiles' ); ?>"></a>
 			<nav class="foot-links" aria-label="<?php esc_attr_e( 'Footer', 'tales2tiles' ); ?>">
 				<a href="<?php echo esc_url( $tales2tiles_home ); ?>"><?php esc_html_e( 'Home', 'tales2tiles' ); ?></a>
-				<a href="<?php echo esc_url( $tales2tiles_home . '#products' ); ?>"><?php esc_html_e( 'Products', 'tales2tiles' ); ?></a>
-				<a href="<?php echo esc_url( $tales2tiles_home . '#how' ); ?>"><?php esc_html_e( 'How It Works', 'tales2tiles' ); ?></a>
-				<a href="<?php echo esc_url( $tales2tiles_home . '#faq' ); ?>"><?php esc_html_e( 'FAQs', 'tales2tiles' ); ?></a>
+				<?php if ( ! tales2tiles_shop_closed() ) : ?>
+					<a href="<?php echo esc_url( $tales2tiles_home . '#products' ); ?>"><?php esc_html_e( 'Products', 'tales2tiles' ); ?></a>
+					<a href="<?php echo esc_url( $tales2tiles_home . '#how' ); ?>"><?php esc_html_e( 'How It Works', 'tales2tiles' ); ?></a>
+					<a href="<?php echo esc_url( $tales2tiles_home . '#faq' ); ?>"><?php esc_html_e( 'FAQs', 'tales2tiles' ); ?></a>
+				<?php endif; ?>
 				<a href="<?php echo esc_url( tales2tiles_page_url( 'track' ) ); ?>"><?php esc_html_e( 'Track order', 'tales2tiles' ); ?></a>
 				<?php if ( $tales2tiles_shop['email'] ) : ?>
 					<a href="mailto:<?php echo esc_attr( antispambot( $tales2tiles_shop['email'] ) ); ?>"><?php echo esc_html( antispambot( $tales2tiles_shop['email'] ) ); ?></a>

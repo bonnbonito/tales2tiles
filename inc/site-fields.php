@@ -16,7 +16,7 @@ defined( 'ABSPATH' ) || exit;
 function tales2tiles_site_fields() {
 	return array(
 		__( 'Holiday closure', 'tales2tiles' ) => array(
-			'holiday_on'    => array( 'checkbox', __( 'Close the shop', 'tales2tiles' ), '', array( 'help' => __( 'Every public page shows the closed page. Shop orders still works while you are logged in. New orders are refused.', 'tales2tiles' ) ) ),
+			'holiday_on'    => array( 'checkbox', __( 'Close the shop', 'tales2tiles' ), '', array( 'help' => __( 'Every public page shows the closed page. Order tracking stays open, and Shop orders works while you are logged in. New orders are refused.', 'tales2tiles' ) ) ),
 			'holiday_title' => array( 'text', __( 'Headline', 'tales2tiles' ), __( 'Closed for the holidays', 'tales2tiles' ) ),
 			'holiday_text'  => array( 'textarea', __( 'Message', 'tales2tiles' ), __( 'We are taking a short break from printing. We will be back making your photos into magnets soon.', 'tales2tiles' ) ),
 			'holiday_until' => array( 'datetime', __( 'Open again', 'tales2tiles' ), '', array( 'help' => __( 'Optional. The shop opens itself at this time (Settings → General time zone). Leave empty to stay closed until you untick the box.', 'tales2tiles' ) ) ),
@@ -116,13 +116,19 @@ function tales2tiles_shop_closed_error() {
 }
 
 /**
- * Replace every public page with the closed page. Shop orders stays up for a logged-in owner.
+ * Pages that stay accessible while the shop is closed.
+ *
+ * @return bool
+ */
+function tales2tiles_holiday_allowed() {
+	return is_page( 'track' ) || ( is_page( 'shop-orders' ) && current_user_can( 'manage_options' ) );
+}
+
+/**
+ * Replace every public page with the closed page. Order tracking stays open; Shop orders stays up for a logged-in owner.
  */
 function tales2tiles_holiday_screen() {
-	if ( ! tales2tiles_shop_closed() || is_robots() || is_feed() || is_trackback() ) {
-		return;
-	}
-	if ( is_page( 'shop-orders' ) && current_user_can( 'manage_options' ) ) {
+	if ( ! tales2tiles_shop_closed() || is_robots() || is_feed() || is_trackback() || tales2tiles_holiday_allowed() ) {
 		return;
 	}
 	$until = (string) tales2tiles_site( 'holiday_until' );
@@ -147,7 +153,7 @@ add_action( 'template_redirect', 'tales2tiles_holiday_screen', 0 );
  * @return array
  */
 function tales2tiles_holiday_title( $parts ) {
-	if ( is_admin() || ! tales2tiles_shop_closed() || ( is_page( 'shop-orders' ) && current_user_can( 'manage_options' ) ) ) {
+	if ( is_admin() || ! tales2tiles_shop_closed() || tales2tiles_holiday_allowed() ) {
 		return $parts;
 	}
 	$parts['title'] = tales2tiles_site( 'holiday_title' ) ?: __( 'Closed for the holidays', 'tales2tiles' );

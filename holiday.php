@@ -82,6 +82,9 @@ $tales2tiles_flakes = array(
 			<?php endif; ?>
 			<h1><?php echo esc_html( $tales2tiles_title ); ?></h1>
 			<p class="hol-note"><?php echo esc_html( $tales2tiles_text ); ?></p>
+			<div class="hol-actions">
+				<a class="btn" href="<?php echo esc_url( tales2tiles_page_url( 'track' ) ); ?>"><?php esc_html_e( 'Track your order', 'tales2tiles' ); ?> <?php echo tales2tiles_icon( 'arrowR' ); // phpcs:ignore WordPress.Security.EscapeOutput -- static SVG. ?></a>
+			</div>
 			<?php if ( $tales2tiles_links ) : ?>
 				<nav class="hol-contact" aria-label="<?php esc_attr_e( 'Contact', 'tales2tiles' ); ?>">
 					<?php foreach ( $tales2tiles_links as $tales2tiles_link ) : ?>
