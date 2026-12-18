@@ -466,6 +466,9 @@ const TALES2TILES_DIRECT_NAME = '/^(\d{3})-(photo|original)\.(jpg|png|webp|heic)
  * @return WP_REST_Response|WP_Error
  */
 function tales2tiles_rest_direct_start( WP_REST_Request $request ) {
+	if ( $closed = tales2tiles_shop_closed_error() ) {
+		return $closed;
+	}
 	if ( ! tales2tiles_drive_connected() ) {
 		return rest_ensure_response( array( 'drive' => false ) );
 	}
@@ -511,6 +514,9 @@ function tales2tiles_rest_direct_start( WP_REST_Request $request ) {
  * @return WP_REST_Response|WP_Error
  */
 function tales2tiles_rest_direct_session( WP_REST_Request $request ) {
+	if ( $closed = tales2tiles_shop_closed_error() ) {
+		return $closed;
+	}
 	$key    = 'tt_up_' . hash( 'sha256', (string) $request->get_param( 'token' ) );
 	$upload = get_transient( $key );
 	if ( ! is_array( $upload ) ) {

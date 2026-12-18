@@ -107,12 +107,12 @@ function tales2tiles_apply_order_fields( $config ) {
 	$config['shop']['gcash']['qr'] = $qr( 'gcash_qr' );
 	$config['shop']['bpi']['qr']   = $qr( 'bpi_qr' );
 	unset( $config['shop']['gcash']['name'], $config['shop']['gcash']['number'], $config['shop']['bpi']['name'], $config['shop']['bpi']['account'] );
-	$config['shop']['email']             = $f( 'email' );
-	$config['shop']['social']            = array(
-		'instagram' => $f( 'instagram' ),
-		'facebook'  => $f( 'facebook' ),
-		'tiktok'    => $f( 'tiktok' ),
-	);
+	$config['shop']['email']  = $f( 'email' );
+	$config['shop']['social'] = array();
+	foreach ( array( 'instagram', 'facebook', 'tiktok' ) as $net ) {
+		$url                              = trim( (string) $f( $net ) );
+		$config['shop']['social'][ $net ] = ( $url && ( trim( (string) wp_parse_url( $url, PHP_URL_PATH ), '/' ) || wp_parse_url( $url, PHP_URL_QUERY ) ) ) ? $url : '';
+	}
 
 	foreach ( $config['groups'] as &$group ) {
 		$group[1] = $f( "group_{$group[0]}_title" );

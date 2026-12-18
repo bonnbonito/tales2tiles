@@ -49,9 +49,9 @@ function tales2tiles_config_defaults() {
 				'qr'      => '',
 			),
 			'social'      => array(
-				'instagram' => 'https://instagram.com/talestotiles',
-				'facebook'  => 'https://facebook.com/',
-				'tiktok'    => 'https://tiktok.com/',
+				'instagram' => '',
+				'facebook'  => '',
+				'tiktok'    => '',
 			),
 			'email'       => '', // Optional contact email shown in the footer.
 		),

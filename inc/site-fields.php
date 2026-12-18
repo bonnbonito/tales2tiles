@@ -15,6 +15,12 @@ defined( 'ABSPATH' ) || exit;
  */
 function tales2tiles_site_fields() {
 	return array(
+		__( 'Holiday closure', 'tales2tiles' ) => array(
+			'holiday_on'    => array( 'checkbox', __( 'Close the shop', 'tales2tiles' ), '', array( 'help' => __( 'Every public page shows the closed page. Shop orders still works while you are logged in. New orders are refused.', 'tales2tiles' ) ) ),
+			'holiday_title' => array( 'text', __( 'Headline', 'tales2tiles' ), __( 'Closed for the holidays', 'tales2tiles' ) ),
+			'holiday_text'  => array( 'textarea', __( 'Message', 'tales2tiles' ), __( 'We are taking a short break from printing. We will be back making your photos into magnets soon.', 'tales2tiles' ) ),
+			'holiday_until' => array( 'datetime', __( 'Open again', 'tales2tiles' ), '', array( 'help' => __( 'Optional. The shop opens itself at this time (Settings → General time zone). Leave empty to stay closed until you untick the box.', 'tales2tiles' ) ) ),
+		),
 		__( 'Top banner', 'tales2tiles' ) => array(
 			'bar_on'    => array( 'checkbox', __( 'Show the scrolling banner', 'tales2tiles' ), '', array( 'help' => __( 'A moving strip of messages above the header on every page.', 'tales2tiles' ) ) ),
 			'bar_items' => array(
@@ -83,3 +89,82 @@ function tales2tiles_site_save() {
 	exit;
 }
 add_action( 'admin_post_tales2tiles_site', 'tales2tiles_site_save' );
+
+/**
+ * Shop is closed for the holidays: the box is ticked and "Open again" has not passed.
+ *
+ * @return bool
+ */
+function tales2tiles_shop_closed() {
+	if ( '1' !== tales2tiles_site( 'holiday_on' ) ) {
+		return false;
+	}
+	$until = (string) tales2tiles_site( 'holiday_until' );
+	return ! $until || current_datetime()->format( 'Y-m-d\TH:i' ) < $until;
+}
+
+/**
+ * Refusal for checkout and photo uploads while the shop is closed.
+ *
+ * @return WP_Error|null
+ */
+function tales2tiles_shop_closed_error() {
+	if ( ! tales2tiles_shop_closed() ) {
+		return null;
+	}
+	return new WP_Error( 'tales2tiles_closed', __( 'The shop is closed for the holidays.', 'tales2tiles' ), array( 'status' => 503 ) );
+}
+
+/**
+ * Replace every public page with the closed page. Shop orders stays up for a logged-in owner.
+ */
+function tales2tiles_holiday_screen() {
+	if ( ! tales2tiles_shop_closed() || is_robots() || is_feed() || is_trackback() ) {
+		return;
+	}
+	if ( is_page( 'shop-orders' ) && current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$until = (string) tales2tiles_site( 'holiday_until' );
+	status_header( 503 );
+	if ( $until && ( $dt = date_create_immutable( $until, wp_timezone() ) ) ) {
+		header( 'Retry-After: ' . gmdate( 'D, d M Y H:i:s', $dt->getTimestamp() ) . ' GMT' );
+	}
+	nocache_headers();
+	foreach ( array( 'tales2tiles-app', 'tales2tiles-swiper', 'tales2tiles-photoswipe', 'tales2tiles-photoswipe-lightbox' ) as $handle ) {
+		wp_dequeue_script( $handle );
+	}
+	wp_dequeue_style( 'tales2tiles-editor-fonts' );
+	include get_template_directory() . '/holiday.php';
+	exit;
+}
+add_action( 'template_redirect', 'tales2tiles_holiday_screen', 0 );
+
+/**
+ * Browser tab title on the closed page.
+ *
+ * @param array $parts Title parts.
+ * @return array
+ */
+function tales2tiles_holiday_title( $parts ) {
+	if ( is_admin() || ! tales2tiles_shop_closed() || ( is_page( 'shop-orders' ) && current_user_can( 'manage_options' ) ) ) {
+		return $parts;
+	}
+	$parts['title'] = tales2tiles_site( 'holiday_title' ) ?: __( 'Closed for the holidays', 'tales2tiles' );
+	return $parts;
+}
+add_filter( 'document_title_parts', 'tales2tiles_holiday_title' );
+
+/**
+ * Reminder in wp-admin while the closed page is live.
+ */
+function tales2tiles_holiday_notice() {
+	if ( ! tales2tiles_shop_closed() || ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	echo '<div class="notice notice-warning"><p>';
+	esc_html_e( 'The shop is closed for the holidays. Visitors see the closed page on every page.', 'tales2tiles' );
+	echo ' <a href="' . esc_url( admin_url( 'admin.php?page=tales2tiles-site' ) ) . '">' . esc_html__( 'Site Options', 'tales2tiles' ) . '</a>';
+	echo '</p></div>';
+}
+add_action( 'admin_notices', 'tales2tiles_holiday_notice' );

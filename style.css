@@ -3,7 +3,7 @@ Theme Name: Tales to Tiles
 Theme URI: https://talestotiles.com
 Author: Tales to Tiles
 Description: Classic theme for Tales to Tiles photo magnets: editable home page, product cards with photo upload, preview and editor (crop, filters, text), cart, GCash/BPI checkout with receipt upload, discount codes, order emails, order tracking, a shop-owner dashboard with print layouts, and optional Google Drive storage. Products are managed under Products; shop, payment and discount settings under Pages → Order.
-Version: 2.7.45
+Version: 2.7.47
 Requires at least: 6.4
 Requires PHP: 8.0
 License: GPL-2.0-or-later
@@ -872,3 +872,91 @@ button.pimg,button.opt-art{border:0;padding:0;cursor:zoom-in;width:100%}
 .pcard-dots{position:absolute;left:0;right:0;bottom:10px;z-index:2;display:flex;justify-content:center;gap:6px;pointer-events:none}
 .pcard-dot{width:7px;height:7px;border-radius:999px;background:rgba(255,255,255,.6);box-shadow:0 1px 3px rgba(0,0,0,.35);pointer-events:auto;cursor:pointer;transition:width .25s,background .25s}
 .pcard-dot.on{width:18px;background:#fff}
+
+/* Holiday closure (holiday.php). Site Options → Holiday closure. */
+body.holiday{min-height:100vh;min-height:100dvh;background:radial-gradient(80% 50% at 100% 0%,var(--blush) 0%,transparent 58%),var(--bg);--hol-spring:linear(0,.028 1.4%,.114 2.9%,.454 6.4%,.935 11.4%,1.124 14.3%,1.196 16.4%,1.217 18.2%,1.197 20.4%,1.018 27.6%,.963 31.6%,.951 35%,.965 39.2%,1.011 48.2%,1.012 54.4%,.997 67.8%,1)}
+.hol-snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.hol-snow span{display:none}
+.hol{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:28px clamp(20px,4vw,56px) 48px}
+.hol-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.hol-logo img{height:52px;width:auto;display:block}
+.hol-pause{display:none;width:40px;height:40px;place-items:center;border:1px solid var(--line);border-radius:999px;padding:0;background:var(--surface);color:var(--ink-2);cursor:pointer;transition:background .15s,color .15s}
+.hol-pause:hover{background:var(--blush);color:var(--ink)}
+.hol-pause .i-play,body.holiday.paused .hol-pause .i-pause{display:none}
+body.holiday.paused .hol-pause .i-play{display:block}
+.hol-main{flex:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(260px,.8fr);gap:clamp(28px,5vw,72px);align-items:center;width:min(1080px,100%);margin:0 auto}
+.hol-back{margin:0 0 6px;font-family:var(--script);font-size:clamp(30px,3.2vw,42px);line-height:1;color:var(--rose-d)}
+.hol h1{margin:0 0 18px;max-width:7.5em;font-family:var(--serif);font-weight:500;font-size:clamp(46px,6vw,80px);line-height:.96;letter-spacing:-.03em}
+.hol-note{margin:0;max-width:34em;font-size:18px;line-height:1.6;color:var(--ink-2);white-space:pre-line}
+.hol-contact{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.hol-contact a{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);text-decoration:none;transition:background .15s}
+.hol-contact a:hover{background:var(--blush)}
+.hol-contact svg{width:18px;height:18px}
+.hol-fridge{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:28px;background:radial-gradient(70% 50% at 28% 18%,#fff 0%,transparent 46%),linear-gradient(165deg,#f6f1ee,#e5eee8 62%,#d3e3db);box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),var(--shadow)}
+.hol-fridge::before{content:"";position:absolute;inset:-20%;background:radial-gradient(45% 38% at 32% 24%,rgba(255,255,255,.65),transparent 70%);pointer-events:none}
+.hol-piece{border:0;padding:0;appearance:none;text-align:center}
+.hol-fridge.is-ready .hol-piece{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.hol-fridge.is-ready .hol-piece.dragging{cursor:grabbing;scale:1.07;rotate:0deg!important;z-index:20}
+.hol-mag{position:absolute;overflow:hidden;border-radius:10%;background:#fff;box-shadow:1px 2px 0 #efe9e3,3px 5px 0 -1px #ddd5cd,8px 18px 28px rgba(40,60,50,.28)}
+.hol-mag.dragging{box-shadow:2px 4px 0 #efe9e3,4px 7px 0 -1px #ddd5cd,16px 32px 44px rgba(40,60,50,.34)}
+.hol-mag img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.hol-mag::before{content:"";position:absolute;inset:-25%;background:linear-gradient(112deg,transparent 38%,rgba(255,255,255,.46) 50%,transparent 62%);transform:translateX(-110%);pointer-events:none;z-index:2}
+.hol-mag::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.4) 0%,rgba(255,255,255,0) 40%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);pointer-events:none;z-index:3}
+.hol-mag.a{width:54%;aspect-ratio:1;left:8%;top:9%;rotate:-6deg}
+.hol-mag.b{width:30%;aspect-ratio:1;right:10%;bottom:24%;rotate:6deg}
+.hol-stick{position:absolute;left:12%;bottom:10%;display:flex;align-items:center;justify-content:center;width:34%;aspect-ratio:1;padding:10px;rotate:-4deg;background:#FBF7F2;box-shadow:2px 4px 14px rgba(40,60,50,.16);font-family:var(--script);font-size:clamp(22px,2.4vw,32px);line-height:1.05;color:#5A4743}
+.hol-stick.dragging{box-shadow:8px 20px 30px rgba(40,60,50,.26)}
+.hol-hint{display:none;position:absolute;right:18px;bottom:14px;font-family:var(--script);font-size:19px;color:color-mix(in srgb,var(--ink-2) 78%,transparent);pointer-events:none;transition:opacity .35s}
+.hol-fridge.is-ready .hol-hint{display:block}
+.hol-hint.gone{opacity:0}
+@media (max-width:800px){
+  .hol{padding-top:22px}
+  .hol-main{grid-template-columns:1fr;align-items:start}
+  .hol-fridge{aspect-ratio:5/4;max-height:380px}
+  .hol-mag.a{width:48%;top:8%}
+  .hol-mag.b{width:28%;bottom:16%}
+  .hol-stick{width:30%;bottom:8%;font-size:24px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .hol-pause{display:grid}
+  .hol-snow span{display:block;position:absolute;left:var(--x);top:-24px;line-height:1;animation:hol-fall var(--t) linear var(--d) infinite;will-change:transform}
+  .hol-snow .star{font-size:var(--s);color:var(--rose);opacity:.48}
+  .hol-snow .dot{width:var(--s);height:var(--s);border-radius:50%;background:var(--mint-d);opacity:.42}
+  .hol-snow .star:nth-child(3n){color:var(--mint-d)}
+  .hol-snow .dot:nth-child(2n){background:var(--blush-2);opacity:.85}
+  .hol-fridge::before{animation:hol-glow 9s ease-in-out infinite alternate}
+  .hol-piece{transition:scale .55s cubic-bezier(.34,1.56,.64,1),rotate .55s cubic-bezier(.34,1.56,.64,1),box-shadow .25s ease;transition-timing-function:var(--hol-spring),var(--hol-spring),ease}
+  .hol-piece.dragging{transition:scale .18s ease-out,rotate .18s ease-out,box-shadow .18s ease-out}
+  .hol-mag,.hol-stick{animation:hol-pin .7s cubic-bezier(.2,.8,.2,1) backwards}
+  .hol-mag.b{animation-delay:.1s}
+  .hol-stick{animation:hol-pin .7s cubic-bezier(.2,.8,.2,1) .18s backwards,hol-sway 6.5s ease-in-out 1s infinite}
+  .hol-stick.dragging{animation:none}
+  .hol-mag::before{animation:hol-sheen 7.5s ease-in-out 1.6s infinite}
+  .hol-mag.b::before{animation-delay:5.2s}
+  .hol-mag.pop{animation:hol-pop .55s cubic-bezier(.34,1.56,.64,1);animation-timing-function:var(--hol-spring)}
+  body.holiday.paused .hol-snow span,body.holiday.paused .hol-fridge::before,body.holiday.paused .hol-mag::before,body.holiday.paused .hol-stick{animation-play-state:paused}
+}
+@keyframes hol-pin{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes hol-fall{
+  0%{transform:translate3d(0,-10vh,0) rotate(0deg);opacity:0}
+  12%{opacity:.6}
+  88%{opacity:.6}
+  100%{transform:translate3d(var(--dx),108vh,0) rotate(180deg);opacity:0}
+}
+@keyframes hol-sheen{
+  0%,72%{transform:translateX(-115%)}
+  100%{transform:translateX(115%)}
+}
+@keyframes hol-glow{
+  from{transform:translate3d(-3%,-2%,0);opacity:.65}
+  to{transform:translate3d(5%,4%,0);opacity:1}
+}
+@keyframes hol-sway{
+  0%,100%{transform:rotate(0deg)}
+  50%{transform:rotate(1.4deg)}
+}
+@keyframes hol-pop{
+  0%{transform:scale(1)}
+  35%{transform:scale(1.06)}
+  100%{transform:scale(1)}
+}

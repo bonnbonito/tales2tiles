@@ -362,6 +362,9 @@ function tales2tiles_new_order_id() {
  * @return WP_REST_Response|WP_Error
  */
 function tales2tiles_rest_create_order( WP_REST_Request $request ) {
+	if ( $closed = tales2tiles_shop_closed_error() ) {
+		return $closed;
+	}
 	// ponytail: per-IP throttle against junk orders filling the disk; behind a proxy/CDN every visitor may share one IP, so raise the limit or key on the forwarded IP there.
 	$throttle = 'tt_orders_' . md5( (string) ( $_SERVER['REMOTE_ADDR'] ?? '' ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- hashed, never output.
 	$recent   = (int) get_transient( $throttle );
